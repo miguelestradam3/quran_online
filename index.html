@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Quran — Virtual English &amp; Arabic Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebarToggle" class="icon-btn" aria-label="Toggle Surah navigation" title="Toggle Surah List">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <a href="#/" id="brandHome" class="brand">
+          <span class="brand-emblem" aria-hidden="true">۞</span>
+          <div class="brand-text">
+            <span class="brand-title">Al-Quran</span>
+            <span class="brand-subtitle">English Reader</span>
+          </div>
+        </a>
+      </div>
+
+      <form id="searchForm" class="search-bar" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search the Quran in English (e.g. mercy, patience, light)..."
+          aria-label="Search the Quran in English"
+        />
+        <button type="submit" class="search-submit">Search</button>
+      </form>
+
+      <div class="topbar-right">
+        <button id="bookmarksToggle" class="pill-btn" title="View Saved Bookmarks">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Bookmarks</span>
+          <span id="bookmarkCount" class="badge-count">0</span>
+        </button>
+
+        <button id="settingsToggle" class="icon-btn" aria-label="Reading settings" title="Reading Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body Layout -->
+    <div class="workspace">
+      <!-- Surah Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Surah Index">
+        <div class="sidebar-header">
+          <div class="sidebar-search-wrap">
+            <input
+              id="surahFilterInput"
+              type="text"
+              placeholder="Filter 114 Surahs by name or #..."
+              aria-label="Filter Surahs"
+            />
+          </div>
+          <div class="revelation-tabs" role="tablist">
+            <button class="rev-tab active" data-rev="all" role="tab" aria-selected="true">All</button>
+            <button class="rev-tab" data-rev="Meccan" role="tab" aria-selected="false">Meccan</button>
+            <button class="rev-tab" data-rev="Medinan" role="tab" aria-selected="false">Medinan</button>
+          </div>
+        </div>
+        <div id="surahList" class="surah-list">
+          <div class="sidebar-loading">Loading Surahs...</div>
+        </div>
+      </aside>
+
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebarBackdrop" class="backdrop hidden"></div>
+
+      <!-- Primary Reading Pane -->
+      <main id="mainContent" class="main-content">
+        <!-- Continue Reading / Quick Jump Bar -->
+        <section id="quickBar" class="quick-bar">
+          <div id="continueReadingWrap" class="continue-wrap hidden">
+            <span class="quick-label">Continue:</span>
+            <button id="continueReadingBtn" class="chip-btn chip-accent"></button>
+          </div>
+          <div class="quick-surahs">
+            <span class="quick-label">Popular:</span>
+            <button class="chip-btn" data-surah="1">1. Al-Fatihah</button>
+            <button class="chip-btn" data-surah="2" data-ayah="255">2:255 Ayat al-Kursi</button>
+            <button class="chip-btn" data-surah="18">18. Al-Kahf</button>
+            <button class="chip-btn" data-surah="36">36. Ya-Sin</button>
+            <button class="chip-btn" data-surah="55">55. Ar-Rahman</button>
+            <button class="chip-btn" data-surah="67">67. Al-Mulk</button>
+          </div>
+        </section>
+
+        <!-- Search Results View (Hidden unless searching) -->
+        <section id="searchResultsView" class="search-results-view hidden">
+          <div class="search-results-header">
+            <div>
+              <h2 id="searchResultsTitle">Search Results</h2>
+              <p id="searchResultsMeta" class="muted"></p>
+            </div>
+            <button id="closeSearchBtn" class="pill-btn">Back to Reading</button>
+          </div>
+          <div id="searchResultsList" class="search-results-list"></div>
+        </section>
+
+        <!-- Surah Reader View -->
+        <article id="readerView" class="reader-view">
+          <!-- Surah Hero Header -->
+          <header id="surahHeader" class="surah-hero">
+            <div class="surah-hero-top">
+              <div class="surah-meta-badges">
+                <span id="surahNumberBadge" class="meta-pill">Surah 1</span>
+                <span id="surahRevBadge" class="meta-pill">Meccan</span>
+                <span id="surahAyahsBadge" class="meta-pill">7 Verses</span>
+              </div>
+              <div class="surah-hero-actions">
+                <button id="playSurahBtn" class="primary-btn">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span>Listen to Surah</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="surah-titles">
+              <div class="surah-en-group">
+                <h1 id="surahEnglishName">Al-Faatiha</h1>
+                <p id="surahEnglishMeaning" class="surah-meaning">The Opening</p>
+              </div>
+              <div id="surahArabicName" class="surah-arabic" dir="rtl" lang="ar">سُورَةُ ٱلْفَاتِحَةِ</div>
+            </div>
+
+            <div class="surah-controls-strip">
+              <label class="inline-select">
+                <span>Translation:</span>
+                <select id="translationSelect" aria-label="English Translation"></select>
+              </label>
+              <div class="toggle-group">
+                <button id="toggleArabicBtn" class="toggle-pill active" title="Show/Hide Arabic Script">Arabic</button>
+                <button id="toggleTranslitBtn" class="toggle-pill" title="Show/Hide English Transliteration">Transliteration</button>
+              </div>
+            </div>
+          </header>
+
+          <!-- Bismillah Banner -->
+          <div id="bismillahBanner" class="bismillah-banner">
+            <div class="bismillah-ar" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+            <div class="bismillah-en">In the name of Allah, the Entirely Merciful, the Especially Merciful.</div>
+          </div>
+
+          <!-- Verses Container -->
+          <div id="versesContainer" class="verses-container" aria-live="polite"></div>
+
+          <!-- Bottom Surah Navigation -->
+          <footer class="surah-footer-nav">
+            <button id="prevSurahBtn" class="nav-surah-btn">← Previous Surah</button>
+            <button id="scrollTopBtn" class="pill-btn">Top ↑</button>
+            <button id="nextSurahBtn" class="nav-surah-btn">Next Surah →</button>
+          </footer>
+        </article>
+      </main>
+    </div>
+
+    <!-- Settings Drawer -->
+    <aside id="settingsDrawer" class="drawer hidden" aria-label="Reading Settings">
+      <div class="drawer-header">
+        <h2>Reading Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="setting-group">
+          <label class="setting-label">Theme</label>
+          <div class="theme-options">
+            <button class="theme-chip active" data-theme-choice="light">Parchment</button>
+            <button class="theme-chip" data-theme-choice="sepia">Warm Sand</button>
+            <button class="theme-chip" data-theme-choice="dark">Night Study</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="reciterSelect">Audio Reciter</label>
+          <select id="reciterSelect" class="full-select"></select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">English Font Size (<span id="enSizeVal">19</span>px)</label>
+          <input id="enFontSlider" type="range" min="15" max="28" value="19" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Arabic Font Size (<span id="arSizeVal">30</span>px)</label>
+          <input id="arFontSlider" type="range" min="22" max="46" value="30" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Display Options</label>
+          <label class="checkbox-row">
+            <input id="chkShowArabic" type="checkbox" checked />
+            <span>Show Arabic Uthmani script</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="chkShowTranslit" type="checkbox" />
+            <span>Show English transliteration</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="chkAutoScroll" type="checkbox" checked />
+            <span>Auto-scroll during audio playback</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bookmarks Drawer -->
+    <aside id="bookmarksDrawer" class="drawer hidden" aria-label="Saved Bookmarks">
+      <div class="drawer-header">
+        <h2>Bookmarks</h2>
+        <button id="closeBookmarksBtn" class="icon-btn" aria-label="Close bookmarks">✕</button>
+      </div>
+      <div id="bookmarksList" class="drawer-body">
+        <p class="muted">No bookmarks yet. Click the bookmark icon on any verse to save it here.</p>
+      </div>
+    </aside>
+
+    <!-- Persistent Audio Player Bar -->
+    <div id="audioBar" class="audio-bar hidden" aria-label="Audio Player">
+      <div class="audio-info">
+        <div id="audioTitle" class="audio-title">Surah Al-Fatihah — Ayah 1</div>
+        <div id="audioReciter" class="audio-reciter">Mishary Rashid Alafasy</div>
+      </div>
+
+      <div class="audio-controls">
+        <button id="audioPrevBtn" class="icon-btn" title="Previous Ayah" aria-label="Previous Ayah">⏮</button>
+        <button id="audioPlayPauseBtn" class="play-circle-btn" title="Play / Pause" aria-label="Play or Pause">▶</button>
+        <button id="audioNextBtn" class="icon-btn" title="Next Ayah" aria-label="Next Ayah">⏭</button>
+      </div>
+
+      <div class="audio-progress-wrap">
+        <span id="audioCurrentTime" class="time-label">0:00</span>
+        <input id="audioSeek" type="range" min="0" max="100" value="0" aria-label="Audio seek" />
+        <span id="audioDuration" class="time-label">0:00</span>
+      </div>
+
+      <div class="audio-extra">
+        <button id="audioSpeedBtn" class="pill-btn" title="Playback speed">1x</button>
+        <button id="audioCloseBtn" class="icon-btn" title="Close player" aria-label="Close player">✕</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
